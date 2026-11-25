@@ -20,12 +20,12 @@ local M = AllExtensions:Module(ADDON)
 
 M:Setting({
     id = "cut", kind = "number", label = "Auction house cut", min = 0, max = 15, step = 5, default = 5,
-    desc = "The share of a sale the auction house keeps, in percent.",
-    tip = "5 at your faction's auction house, 15 at a neutral one.",
+    desc = "Sets the percentage the auction house keeps from a sale.",
+    tip = "Use 5 at your faction's auction house. Use 15 at a neutral auction house.",
 })
-M:Note("Hover a recipe card in ItemTree's Professions tab. Under \"To reach\" you see the profit per craft and the profit to reach that level, on the auction house and at a vendor.")
-M:Note("Auction prices are the cheapest listing, as ItemTree prices the materials, less the cut. The deposit is not counted.")
-M:Note("Profit per craft counts the materials only. The profit to reach a level also counts the pattern or the trainer fee, as ItemTree's price does.")
+M:Note("Hover a recipe card in ItemTree's Professions tab. The tooltip shows profit per craft and profit to reach the target level. If ItemTree gives no target level, it shows profit for the listed number of crafts.")
+M:Note("Auction house sales use the cheapest listing, minus the cut. The deposit is not counted. Vendor sales use the item's vendor sell price.")
+M:Note("Profit per craft subtracts the cost of materials for one craft. Profit to reach a level or for the listed number of crafts subtracts ItemTree's total cost, including a pattern or trainer fee when ItemTree counts one.")
 
 local WORDS = {
     each = "Profit per craft:",
