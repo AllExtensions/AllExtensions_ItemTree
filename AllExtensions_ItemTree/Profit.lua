@@ -2,8 +2,9 @@
 --
 -- It changes none of ItemTree's files. A recipe card in ItemTree's Professions tab (the
 -- ItemTree_Professions folder) shows, on its hover, "To reach 100 (on its own):", the crafts,
--- and what their materials cost at auction prices. This adds the profit under it: what those
--- crafts make, sold on the auction house or to a vendor, less what ItemTree says they cost.
+-- and what their materials cost at auction prices. This adds under it what one made item sells
+-- for, on the auction house and to a vendor, and the profit: what those crafts make, sold either
+-- way, less what ItemTree says they cost.
 --
 -- It reads ItemTree's own state, never its tooltip text:
 --   ItemTree.Professions.pane.nodePool.used    the card frames on the canvas
@@ -23,11 +24,14 @@ M:Setting({
     desc = "Sets the percentage the auction house keeps from a sale.",
     tip = "Use 5 at your faction's auction house. Use 15 at a neutral auction house.",
 })
-M:Note("Hover a recipe card in ItemTree's Professions tab. The tooltip shows profit per craft and profit to reach the target level. If ItemTree gives no target level, it shows profit for the listed number of crafts.")
-M:Note("Auction house sales use the cheapest listing, minus the cut. The deposit is not counted. Vendor sales use the item's vendor sell price.")
+M:Note("Hover a recipe card in ItemTree's Professions tab. The tooltip shows what the made item sells for, profit per craft and profit to reach the target level. If ItemTree gives no target level, it shows profit for the listed number of crafts.")
+M:Note("Auction house prices use the cheapest listing, minus the cut. The deposit is not counted. Vendor prices use the item's vendor sell price. Sells for shows the price of one item.")
 M:Note("Profit per craft subtracts the cost of materials for one craft. Profit to reach a level or for the listed number of crafts subtracts ItemTree's total cost, including a pattern or trainer fee when ItemTree counts one.")
 
 local WORDS = {
+    sells = "Sells for:",
+    sellsEach = "Sells for (each):",
+    noPrice = "No price",
     each = "Profit per craft:",
     reach = "Profit to reach %d:",
     crafts = "Profit for %d crafts:",
@@ -37,6 +41,7 @@ local WORDS = {
     material = "a material",
 }
 local UNKNOWN_MARK = "Profit unknown:"
+local SELLS_MARK = "Sells for"
 
 -- ItemTree's own colours, by its Theme's keys; the RGB is for an ItemTree without its Theme.
 local COLOURS = {
@@ -181,27 +186,44 @@ local function SalePrices(item)
     return auction, vendor
 end
 
+-- What one made item sells for, both ways, "No price" where a way has none.
+local function SaleLines(lines, pane, indent, each, auction, vendor)
+    lines[#lines + 1] = { text = Paint(COLOURS.head, each > 1 and WORDS.sellsEach or WORDS.sells) }
+    for _, sale in ipairs({ { WORDS.auction, auction }, { WORDS.vendor, vendor } }) do
+        lines[#lines + 1] = {
+            text = indent .. Paint(COLOURS.row, sale[1]),
+            right = sale[2] and Paint(COLOURS.row, Coins(pane, sale[2])) or Paint(COLOURS.muted, WORDS.noPrice),
+        }
+    end
+end
+
 -- The lines under the card's hover, each { text, right }; nil where there is nothing to say.
 local function Lines(node, pane)
-    local cost, crafts, hi = Climb(node)
     local item = tonumber(Field(node, "out"))
-    if not cost or not item then
+    if not item then
         return nil
     end
     local indent = Indent(pane)
-    local materials, missing = Materials(cost)
     local auction, vendor = SalePrices(item)
+    local each = tonumber(Field(node, "n")) or 1
+    local lines = {}
+    SaleLines(lines, pane, indent, each, auction, vendor)
+    local cost, crafts, hi = Climb(node)
+    if not cost then
+        return lines
+    end
+    local materials, missing = Materials(cost)
     if missing or (not auction and not vendor) then
         local what = missing and missing > 0 and ItemName(pane, missing) or (missing and WORDS.material) or ItemName(pane, item)
-        return { { text = Paint(COLOURS.muted, WORDS.unknown:format(what)) } }
+        lines[#lines + 1] = { text = Paint(COLOURS.muted, WORDS.unknown:format(what)) }
+        return lines
     end
-    local each = tonumber(Field(node, "n")) or 1
     local total = tonumber(cost.copper) or materials
     local sales = {}
     if auction then sales[#sales + 1] = { WORDS.auction, auction } end
     if vendor then sales[#sales + 1] = { WORDS.vendor, vendor } end
 
-    local lines = { { text = Paint(COLOURS.head, WORDS.each) } }
+    lines[#lines + 1] = { text = Paint(COLOURS.head, WORDS.each) }
     for _, sale in ipairs(sales) do
         lines[#lines + 1] = {
             text = indent .. Paint(COLOURS.row, sale[1]),
@@ -225,7 +247,7 @@ local function HasOurLines(tooltip)
     for i = 1, tooltip:NumLines() do
         local left = _G[prefix .. "TextLeft" .. i]
         local text = left and left:GetText()
-        if text and (text:find(WORDS.each, 1, true) or text:find(UNKNOWN_MARK, 1, true)) then
+        if text and (text:find(SELLS_MARK, 1, true) or text:find(WORDS.each, 1, true) or text:find(UNKNOWN_MARK, 1, true)) then
             return true
         end
     end

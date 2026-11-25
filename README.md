@@ -3,8 +3,9 @@
 The ItemTree module for [AllExtensions](https://github.com/AllExtensions/AllExtensions).
 For World of Warcraft: Forever (interface 16001).
 
-Hover a recipe card in ItemTree's Professions tab to see the profit per craft and for
-the crafts needed to reach the target level. The module needs AllExtensions and ItemTree.
+Hover a recipe card in ItemTree's Professions tab to see what the made item sells for on
+the auction house and to a vendor, and the profit per craft and for the crafts needed to
+reach the target level. The module needs AllExtensions and ItemTree.
 
 ## Folders
 
