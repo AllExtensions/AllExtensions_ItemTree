@@ -24,9 +24,8 @@ M:Setting({
     desc = "Sets the percentage the auction house keeps from a sale.",
     tip = "Use 5 at your faction's auction house. Use 15 at a neutral auction house.",
 })
-M:Note("Hover a recipe card in ItemTree's Professions tab. The tooltip shows what the made item sells for, profit per craft and profit to reach the target level. If ItemTree gives no target level, it shows profit for the listed number of crafts.")
-M:Note("Auction house prices use the cheapest listing, minus the cut. The deposit is not counted. Vendor prices use the item's vendor sell price. Sells for shows the price of one item.")
-M:Note("Profit per craft subtracts the cost of materials for one craft. Profit to reach a level or for the listed number of crafts subtracts ItemTree's total cost, including a pattern or trainer fee when ItemTree counts one.")
+M:Note("Auction house: the cheapest listing minus the cut, without the deposit.")
+M:Note("Profit to reach a level: includes the pattern or trainer fee when ItemTree counts one.")
 
 local WORDS = {
     sells = "Sells for:",
