@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: AllExtensions: ItemTree
-## Notes: See profit on recipe cards in ItemTree's Professions tab.
+## Notes: Adds sale prices and profit to recipe card tooltips in ItemTree's Professions tab.
 ## Author: Oldkisik
 ## Version: 1.0.0
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
