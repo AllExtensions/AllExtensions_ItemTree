@@ -13,5 +13,7 @@
 ## X-AllExtensions-AddonTitle: ItemTree
 ## X-License: MIT
 ## X-Website: https://github.com/AllExtensions/AllExtensions
+## X-Curse-Project-ID: 1834999
+## X-Curse-Required: allextensions, itemtree
 
 Profit.lua
